@@ -126,16 +126,16 @@ The SwiftParcel API models domain entities as plural REST resource URIs (`/api/v
 
 ## Task 5(b): `GET /api/v1/hubs` Cache Response-Time Evidence
 
-Measured against `GET http://127.0.0.1:5000/api/v1/hubs` (with cache invalidation via `PATCH /api/v1/hubs/:id` between rounds):
+Measured in Postman against `GET http://localhost:5000/api/v1/hubs` (with cache invalidation via `PATCH /api/v1/hubs/:id` between rounds):
 
 | Request # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
 | --- | --- | --- |
-| Run 1 | 13.62 | 3.05 |
-| Run 2 | 3.73 | 2.56 |
-| Run 3 | 3.24 | 3.22 |
-| **Average** | **6.86 ms** | **2.94 ms** |
+| Run 1 | 11 | 3 |
+| Run 2 | 5 | 4 |
+| Run 3 | 9 | 6 |
+| **Average** | **8.33 ms** | **4.33 ms** |
 
-**Interpretation:** Cache hits cut average response latency by more than half (`2.94 ms` vs `6.86 ms`, and sub-millisecond inside Express route execution) because `node-cache` serves the hub list directly from RAM instead of querying MongoDB over TCP.
+**Interpretation:** Cache hits cut average Postman response time nearly in half (`4.33 ms` vs `8.33 ms`) because `node-cache` serves the hub list directly from memory instead of querying MongoDB over TCP.
 
 ---
 
