@@ -47,8 +47,10 @@ const BookParcelPage = () => {
   // Derived directly during render (not stored in separate state)
   const parsedWeight = parseFloat(weightKg);
   const validWeight = !Number.isNaN(parsedWeight) && parsedWeight > 0 ? parsedWeight : 0;
+  const isWeightOutOfRange =
+    weightKg !== '' && (Number.isNaN(parsedWeight) || parsedWeight < 0.1 || parsedWeight > 30);
   const estimatedCharge =
-    validWeight > 0
+    validWeight >= 0.1 && validWeight <= 30
       ? Math.round((50 + 20 * validWeight) * (serviceType === 'express' ? 1.5 : 1))
       : 0;
 
@@ -58,6 +60,12 @@ const BookParcelPage = () => {
     e.preventDefault();
     setError('');
     setBookedParcel(null);
+
+    if (Number.isNaN(parsedWeight) || parsedWeight < 0.1 || parsedWeight > 30) {
+      setError('Weight must be between 0.1 kg and 30 kg.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -163,7 +171,7 @@ const BookParcelPage = () => {
 
             <div className="form-row">
               <label className="form-field">
-                <span>Weight (kg)</span>
+                <span>Weight (kg) (0.1 – 30 kg)</span>
                 <input
                   type="number"
                   step="0.1"
@@ -173,6 +181,11 @@ const BookParcelPage = () => {
                   onChange={(e) => setWeightKg(e.target.value)}
                   required
                 />
+                {isWeightOutOfRange && (
+                  <small style={{ color: '#b91c1c', fontWeight: 500 }}>
+                    Weight must be between 0.1 kg and 30 kg.
+                  </small>
+                )}
               </label>
 
               <label className="form-field">
@@ -187,7 +200,11 @@ const BookParcelPage = () => {
               </label>
             </div>
 
-            <button type="submit" className="btn-primary" disabled={submitting}>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={submitting || isWeightOutOfRange}
+            >
               {submitting ? 'Confirming Booking...' : 'Confirm & Book Parcel'}
             </button>
           </form>
